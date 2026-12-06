@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultimate Tech App</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080d18;color:#eaf0ff;font-family:Arial,sans-serif}
+header{padding:22px 16px;background:linear-gradient(120deg,#101d3c,#172d58);border-bottom:1px solid #263b63}
+header h1{margin:0;font-size:25px;color:#62d5ff}
+header p{color:#aab9d5;margin:7px 0 0;font-size:13px}
+nav{display:flex;gap:8px;overflow-x:auto;padding:12px;background:#0d1525;position:sticky;top:0;z-index:5}
+nav button{white-space:nowrap;background:#192640;color:#cbd9f4;border:1px solid #304465;padding:10px 13px;border-radius:9px}
+nav button.active{background:#1479bb;color:white}
+main{padding:15px;max-width:1100px;margin:auto}
+.search{width:100%;padding:13px;border-radius:10px;border:1px solid #344967;background:#101b2e;color:white;margin-bottom:16px}
+.section-title{font-size:19px;color:#69d5ff;margin:22px 0 12px}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:11px}
+.tool{background:#111d31;border:1px solid #263b5c;border-radius:13px;padding:15px;min-height:105px;cursor:pointer}
+.tool:active{background:#1c3457}
+.tool h3{font-size:14px;margin:0 0 8px}
+.tool p{font-size:11px;color:#9cacc8;margin:0}
+.tool .tag{font-size:10px;color:#65d6ff;margin-top:10px}
+.modal{display:none;position:fixed;inset:0;background:#000b;z-index:10;overflow:auto;padding:12px}
+.modal-box{max-width:700px;margin:15px auto;background:#101b2e;border:1px solid #344967;border-radius:15px;padding:16px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.modal-head h2{font-size:20px;color:#6bd5ff}
+.close{background:#293b58;color:white;border:0;border-radius:8px;padding:9px 13px}
+label{display:block;margin:14px 0 6px;color:#b9c9e5;font-size:13px}
+input,textarea,select{width:100%;padding:12px;border-radius:8px;border:1px solid #344967;background:#081323;color:white;font:14px Arial}
+textarea{min-height:100px;resize:vertical}
+.action{background:#087fbd;color:white;border:0;border-radius:9px;padding:12px 16px;margin-top:12px;cursor:pointer}
+.output{background:#07111f;border:1px solid #2b405f;border-radius:9px;padding:13px;margin-top:14px;white-space:pre-wrap;overflow-wrap:anywhere;min-height:45px;font-size:13px}
+.note{font-size:11px;color:#91a6c8;line-height:1.5}
+footer{text-align:center;padding:25px;color:#8193b3;font-size:12px}
+
+/* LOGIN SCREEN */
+#loginScreen{
+ position:fixed;
+ inset:0;
+ z-index:9999;
+ background:#080d18;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:20px;
+}
+.login-box{
+ width:100%;
+ max-width:390px;
+ background:#111d31;
+ border:1px solid #304465;
+ border-radius:18px;
+ padding:25px;
+ text-align:center;
+}
+.login-box h2{color:#62d5ff;font-size:25px}
+.login-box p{color:#aab9d5;font-size:13px;line-height:1.6}
+.login-btn{
+ width:100%;
+ padding:14px;
+ margin-top:12px;
+ border:0;
+ border-radius:9px;
+ background:#087fbd;
+ color:white;
+ font-size:15px;
+ font-weight:bold;
+ cursor:pointer;
+}
+#loginStatus{color:#ffbd75;font-size:12px;margin-top:14px;line-height:1.5}
+#logoutBtn{
+ background:#b83245;
+ color:white;
+ border:0;
+ padding:8px 12px;
+ border-radius:8px;
+ margin-top:12px;
+ cursor:pointer;
+}
+
+/* FULL SCREEN AI PAGES */
+.ai-page{display:none;position:fixed;inset:0;z-index:50;background:#080808;color:white;flex-direction:column;height:100dvh}
+.ai-page.blue{background:#07152c}
+.ai-header{height:58px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 13px;border-bottom:1px solid #292929;background:#080808}
+.ai-page.blue .ai-header{background:#09214a;border-color:#244c88}
+.ai-header-left,.ai-header-right{display:flex;align-items:center;gap:10px}
+.ai-header button{border:0;background:transparent;color:white;font-size:23px;padding:7px;cursor:pointer}
+.ai-title{font-size:16px;font-weight:bold}
+.ai-subtitle{font-size:10px;color:#999;margin-top:3px}
+.ai-messages{flex:1;overflow-y:auto;padding:18px 13px 20px;display:flex;flex-direction:column;gap:18px;scroll-behavior:smooth}
+.ai-welcome{margin:auto;text-align:center;color:#aaa;max-width:300px;line-height:1.6}
+.ai-welcome h2{font-size:23px;color:white}
+.ai-page.blue .ai-welcome h2{color:#9ec7ff}
+.ai-message{max-width:88%;padding:12px 14px;border-radius:17px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;font-size:14px}
+.ai-message.user{align-self:flex-end;background:#fff;color:#111;border-bottom-right-radius:5px}
+.ai-message.assistant{align-self:flex-start;background:#151515;color:#eee;border:1px solid #303030;border-bottom-left-radius:5px}
+.ai-page.blue .ai-message.assistant{background:#103b78;color:#fff;border-color:#28599a}
+.ai-message .who{font-size:10px;color:#999;margin-bottom:5px}
+.ai-page.blue .ai-message.assistant .who{color:#c0dcff}
+.ai-composer-wrap{flex-shrink:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#080808;border-top:1px solid #242424}
+.ai-page.blue .ai-composer-wrap{background:#07152c;border-color:#24416d}
+.ai-composer{display:flex;align-items:flex-end;gap:8px;max-width:900px;margin:auto;background:#171717;border:1px solid #444;border-radius:23px;padding:7px 8px}
+.ai-page.blue .ai-composer{background:#10294e;border-color:#3765a2}
+.ai-composer textarea{flex:1;min-height:40px;max-height:130px;resize:none;border:0;background:transparent;color:white;padding:10px 8px;outline:none;font-size:15px}
+.ai-composer textarea::placeholder{color:#999}
+.ai-send{width:42px;height:42px;border:0;border-radius:50%;background:white;color:#111;font-size:20px;font-weight:bold;flex-shrink:0;cursor:pointer}
+.ai-page.blue .ai-send{background:#3987ef;color:white}
+.ai-send:disabled{opacity:.4}
+.ai-bottom-note{text-align:center;font-size:10px;color:#777;margin-top:7px}
+.ai-status{font-size:11px;color:#999;min-height:16px;text-align:center;margin-bottom:5px}
+.ai-sidebar-shade{display:none;position:absolute;inset:0;background:#0009;z-index:3}
+.ai-sidebar{position:absolute;z-index:4;top:0;bottom:0;left:0;width:min(82%,340px);background:#111;color:white;transform:translateX(-105%);transition:transform .22s ease;display:flex;flex-direction:column;border-right:1px solid #333}
+.ai-page.blue .ai-sidebar{background:#0b2040;border-color:#294a77}
+.ai-sidebar.open{transform:translateX(0)}
+.ai-sidebar-top{padding:14px;border-bottom:1px solid #333;display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:0;background:inherit}
+.ai-sidebar-top strong{font-size:16px}
+.ai-new-chat{background:#fff;color:#111;border:0;border-radius:10px;padding:10px 12px;font-weight:bold;cursor:pointer}
+.ai-page.blue .ai-new-chat{background:#3987ef;color:white}
+.ai-history-list{overflow-y:auto;padding:10px;flex:1}
+.ai-history-item{display:flex;align-items:center;gap:8px;padding:12px;border-radius:9px;margin-bottom:5px;cursor:pointer;color:#ddd;font-size:13px}
+.ai-history-item.active{background:#303030;color:white}
+.ai-page.blue .ai-history-item.active{background:#173e70}
+.ai-history-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.ai-history-delete{background:transparent;border:0;color:#999;font-size:16px;padding:4px}
+.ai-empty-history{color:#888;text-align:center;padding:25px 10px;font-size:13px}
+@media(min-width:700px){
+ .ai-messages{padding-left:max(20px,calc((100% - 850px)/2));padding-right:max(20px,calc((100% - 850px)/2))}
+}
+</style>
+
+<!-- FIREBASE SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+</head>
+
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen">
+ <div class="login-box">
+  <h2>⚡ Ultimate Tech App</h2>
+  <p>Sign in with your Google account to access all tools and AI features.</p>
+  <button class="login-btn" onclick="googleLogin('login')">LOGIN WITH GOOGLE</button>
+  <button class="login-btn" onclick="googleLogin('signup')">SIGN UP WITH GOOGLE</button>
+  <div id="loginStatus">Firebase configuration is required.</div>
+ </div>
+</div>
+
+<header>
+<h1>⚡ Ultimate Tech App</h1>
+<p>Creator Tools • Developer Tools • Android Tools • Security Tools</p>
+<button id="logoutBtn" onclick="logoutUser()" style="display:none">LOG OUT</button>
+</header>
+
+<nav id="nav"></nav>
+
+<main>
+<input class="search" id="search" placeholder="🔍 Search tools..." oninput="renderTools()">
+<div id="toolArea"></div>
+</main>
+
+<div class="modal" id="modal">
+ <div class="modal-box">
+  <div class="modal-head">
+   <h2 id="toolTitle">Tool</h2>
+   <button class="close" onclick="closeTool()">✕</button>
+  </div>
+  <div id="toolBody"></div>
+  <div id="toolOutput" class="output">Your result will appear here.</div>
+ </div>
+</div>
+
+<!-- FULL SCREEN AI CHAT INTERFACE -->
+<div class="ai-page" id="aiPage">
+ <div class="ai-header">
+  <div class="ai-header-left">
+   <button onclick="closeAIPage()" title="Back">←</button>
+   <div>
+    <div class="ai-title" id="aiPageTitle">Ultimate AI</div>
+    <div class="ai-subtitle" id="aiPageSubtitle">AI Assistant</div>
+   </div>
+  </div>
+  <div class="ai-header-right">
+   <button onclick="toggleAISidebar()" title="Chat history">⋮</button>
+  </div>
+ </div>
+
+ <div class="ai-sidebar-shade" id="aiSidebarShade" onclick="toggleAISidebar(false)"></div>
+ <aside class="ai-sidebar" id="aiSidebar">
+  <div class="ai-sidebar-top">
+   <strong>Chat History</strong>
+   <button class="ai-new-chat" onclick="newAIChat()">＋ New Chat</button>
+  </div>
+  <div class="ai-history-list" id="aiHistoryList"></div>
+ </aside>
+
+ <div class="ai-messages" id="aiMessages">
+  <div class="ai-welcome">
+   <h2>How can I help you?</h2>
+   <p>Send a message to start a conversation.</p>
+  </div>
+ </div>
+
+ <div class="ai-composer-wrap">
+  <div class="ai-status" id="aiStatus">Ready</div>
+  <div class="ai-composer">
+   <textarea id="aiInput" rows="1" placeholder="Message Ultimate AI..."></textarea>
+   <button class="ai-send" id="aiSend" onclick="sendAIMessage()">↑</button>
+  </div>
+  <div class="ai-bottom-note">Enter to send • Shift + Enter for new line</div>
+ </div>
+</div>
+
+<footer>Ultimate Tech App • Created by Yash Sharma</footer>
+
+<script>
+/* =====================================
+   API KEYS - PASTE YOUR API KEYS HERE
+   ===================================== */
+const API_KEYS = {
+ GEMINI: "AQ.Ab8RN6K7B8wWfzLEqM4Y4U3Kq3Q9xxI3uxD0mJQlGOpqLgkX7Q",
+ OPENAI: "PASTE_YOUR_OPENAI_API_KEY_HERE",
+ CLAUDE: "PASTE_YOUR_CLAUDE_API_KEY_HERE",
+ STABILITY: "PASTE_YOUR_STABILITY_AI_API_KEY_HERE",
+ REMOVE_BG: "PASTE_YOUR_REMOVE_BG_API_KEY_HERE",
+ HUGGINGFACE: "PASTE_YOUR_HUGGINGFACE_API_KEY_HERE",
+ OCR: "PASTE_YOUR_OCR_API_KEY_HERE"
+};
+
+/* FIREBASE CONFIG - FILL LATER */
+const firebaseConfig = {
+ apiKey: "AIzaSyCnsqyrazPndu9qGiUblotGDb2rSSG_O6Y",
+ authDomain: "ultimate-tech-app.firebaseapp.com",
+ projectId: "ultimate-tech-app",
+ storageBucket: "ultimate-tech-app.firebasestorage.app",
+ messagingSenderId: "316126711363",
+ appId: "1:316126711363:web:03df215ac687c06d84cef6"
+};
+
+/* Gemini model - unchanged */
+const GEMINI_MODEL = "gemini-3.5-flash-lite";
+
+/* Developer identity */
+const DEVELOPER_NAME = "The great developer Yash Sharma";
+
+/* India time */
+const TIME_ZONE = "Asia/Kolkata";
+
+/* =====================================
+   FIREBASE GOOGLE AUTHENTICATION
+   ===================================== */
+
+let firebaseAuth = null;
+
+function initializeFirebaseAuth(){
+ try{
+  if(firebaseConfig.apiKey.includes("PASTE_")){
+   document.getElementById("loginStatus").textContent =
+    "Firebase Config अभी भरना बाकी है.";
+   return;
+  }
+
+  if(!firebase.apps.length){
+   firebase.initializeApp(firebaseConfig);
+  }
+
+  firebaseAuth = firebase.auth();
+
+  firebaseAuth.onAuthStateChanged(user=>{
+   const screen=document.getElementById("loginScreen");
+   const logout=document.getElementById("logoutBtn");
+
+   if(user){
+    screen.style.display="none";
+    logout.style.display="inline-block";
+   }else{
+    screen.style.display="flex";
+    logout.style.display="none";
+   }
+  });
+
+  firebaseAuth.getRedirectResult().catch(error=>{
+   document.getElementById("loginStatus").textContent =
+    "Login Error: "+error.message;
+  });
+
+ }catch(error){
+  document.getElementById("loginStatus").textContent =
+   "Firebase Error: "+error.message;
+ }
+}
+
+async function googleLogin(mode){
+ try{
+  if(!firebaseAuth)initializeFirebaseAuth();
+
+  if(!firebaseAuth){
+   throw new Error("Firebase Config पहले भरें.");
+  }
+
+  const provider=new firebase.auth.GoogleAuthProvider();
+  provider.setCustomParameters({prompt:"select_account"});
+
+  document.getElementById("loginStatus").textContent =
+   "Opening Google account selection...";
+
+  try{
+   const result=await firebaseAuth.signInWithPopup(provider);
+   const isNewUser=result.additionalUserInfo?.isNewUser;
+
+   document.getElementById("loginStatus").textContent =
+    isNewUser?"Account created successfully.":"Login successful.";
+
+  }catch(error){
+   if(
+    error.code==="auth/popup-blocked" ||
+    error.code==="auth/operation-not-supported-in-this-environment"
+   ){
+    await firebaseAuth.signInWithRedirect(provider);
+    return;
+   }
+   throw error;
+  }
+
+ }catch(error){
+  document.getElementById("loginStatus").textContent =
+   "Login Error: "+error.message;
+ }
+}
+
+async function logoutUser(){
+ try{
+  if(firebaseAuth)await firebaseAuth.signOut();
+ }catch(error){
+  alert("Logout Error: "+error.message);
+ }
+}
+
+/* =====================================
+   APP TOOLS
+   ===================================== */
+
+const departments = {
+"AI Studio":[
+["AI Prompt Generator","Create useful AI prompts","prompt"],
+["AI Text Generator","Generate text using Gemini API","gemini"],
+["AI Chat","Chat like ChatGPT using Gemini API","geminichat"],
+["Background Remover","Remove a plain-colour background","background"],
+["Image Enhancer","Adjust image brightness and contrast","enhance"],
+["OCR Text Reader","Extract text from an image","ocr"],
+["Speech to Text","Convert speech into text","speech"]
+],
+"Developer Studio":[
+["HTML Editor","Write and preview HTML","html"],
+["CSS Editor","Write and preview CSS","css"],
+["JavaScript Editor","Write and run JavaScript","javascript"],
+["JSON Formatter","Format JSON data","json"],
+["Code Beautifier","Format code","beautify"],
+["Regex Tester","Test regular expressions","regex"],
+["Base64 Converter","Encode and decode Base64","base64"],
+["Gradient Generator","Create CSS gradients","gradient"],
+["API Response Viewer","View JSON API responses","apiresponse"]
+],
+"Web Master Lab":[
+["SEO Analyzer","Basic page SEO analysis","seo"],
+["Meta Tag Generator","Generate website meta tags","meta"],
+["Robots.txt Generator","Create robots.txt","robots"],
+["Sitemap Generator","Create sitemap XML","sitemap"],
+["URL Status Checker","Inspect URL structure","url"],
+["Page Speed Checker","Check page timing","speed"],
+["Open Graph Preview","Preview URL information","og"]
+],
+"Creator Studio":[
+["QR Code Generator","Generate QR codes","qr"],
+["Logo QR Code","Generate QR code","logoqr"],
+["Thumbnail Maker","Create a simple thumbnail","thumbnail"],
+["Colour Palette","Extract colours from an image","palette"],
+["Caption Generator","Generate social captions","caption"],
+["Image Compressor","Compress an image","compress"],
+["Bio Generator","Create social media bios","bio"]
+],
+"Android Lab":[
+["Device Information","View device and browser details","device"],
+["Screen Resolution","Check screen dimensions","resolution"],
+["Network Information","View connection information","network"],
+["Storage Calculator","Calculate storage usage","storage"],
+["Battery Guide","Battery health tips","battery"],
+["Internet Speed Test","Run a basic download test","speedtest"],
+["Phone Troubleshooter","Basic phone troubleshooting guide","troubleshoot"]
+],
+"Security Lab":[
+["Password Strength Checker","Check password strength locally","passwordcheck"],
+["Password Generator","Generate a random password","passwordgen"],
+["URL Structure Checker","Inspect URL structure","urlstructure"],
+["SHA-256 Generator","Create SHA-256 hashes","sha"],
+["File Hash Generator","Hash a selected file","filehash"],
+["Security Guide","Basic digital safety guide","security"]
+]
+};
+
+let currentTool=null;
+let currentDepartment="AI Studio";
+const nav=document.getElementById("nav");
+
+Object.keys(departments).forEach(name=>{
+ const b=document.createElement("button");
+ b.textContent=name;
+ b.onclick=()=>{
+  currentDepartment=name;
+  renderNav();
+  renderTools();
+ };
+ nav.appendChild(b);
+});
+
+function renderNav(){
+ [...nav.children].forEach(b=>
+  b.classList.toggle("active",b.textContent===currentDepartment)
+ );
+}
+
+function renderTools(){
+ const q=document.getElementById("search").value.toLowerCase();
+ const area=document.getElementById("toolArea");
+ area.innerHTML="";
+ Object.entries(departments).forEach(([dept,tools])=>{
+  const filtered=tools.filter(t=>(t[0]+" "+t[1]).toLowerCase().includes(q));
+  if(!q && dept!==currentDepartment)return;
+  if(!filtered.length)return;
+  const title=document.createElement("h2");
+  title.className="section-title";
+  title.textContent=dept;
+  area.appendChild(title);
+  const grid=document.createElement("div");
+  grid.className="tools";
+  filtered.forEach(t=>{
+   const card=document.createElement("div");
+   card.className="tool";
+   card.innerHTML=`<h3>${t[0]}</h3><p>${t[1]}</p><div class="tag">${t[2].startsWith("gemini")?"GEMINI API":"READY TO USE"}</div>`;
+   card.onclick=()=>openTool(t);
+   grid.appendChild(card);
+  });
+  area.appendChild(grid);
+ });
+}
+renderNav();
+renderTools();
+
+function field(label,placeholder="",type="text",id="input1"){
+ return `<label>${label}</label><input id="${id}" type="${type}" placeholder="${placeholder}">`;
+}
+function areaField(label,placeholder="",id="input1"){
+ return `<label>${label}</label><textarea id="${id}" placeholder="${placeholder}"></textarea>`;
+}
+function btn(text="Generate"){
+ return `<button class="action" onclick="runTool()">${text}</button>`;
+}
+function out(msg){
+ document.getElementById("toolOutput").textContent=msg;
+}
+function val(id="input1"){
+ return document.getElementById(id)?.value||"";
+}
+
+/* OPEN TOOLS */
+function openTool(tool){
+ currentTool=tool;
+ const type=tool[2];
+
+ if(type==="geminichat"||type==="gemini"||type==="prompt"){
+  openAIPage(type);
+  return;
+ }
+
+ document.getElementById("toolTitle").textContent=tool[0];
+ document.getElementById("toolOutput").textContent="Your result will appear here.";
+ const body=document.getElementById("toolBody");
+ let html="";
+
+ switch(type){
+ case "background":
+ case "enhance":
+ case "palette":
+ case "compress":
+  html=`<label>Select image</label><input id="file" type="file" accept="image/*">
+  ${type==="background"?field("Background colour to remove","white or #ffffff","text","colour"):""}
+  ${type==="enhance"?`<label>Brightness</label><input id="bright" type="range" min="50" max="200" value="110"><label>Contrast</label><input id="contrast" type="range" min="50" max="200" value="110">`:""}
+  ${btn()}`;
+  break;
+ case "ocr":
+  html=`<label>Select image</label><input id="file" type="file" accept="image/*">${btn("Read text")}`;
+  break;
+ case "speech":
+  html=btn("Start Speech Recognition");
+  break;
+ case "html":
+ case "css":
+ case "javascript":
+  html=areaField("Code","Write your code here...")+btn("Run / Preview");
+  break;
+ case "json":
+  html=areaField("JSON","Paste JSON here")+btn("Format JSON");
+  break;
+ case "beautify":
+  html=areaField("Code","Paste code here")+btn("Beautify");
+  break;
+ case "regex":
+  html=field("Regular Expression","Example: [a-z]+")+areaField("Test text","Enter text to test","input2")+btn("Test");
+  break;
+ case "base64":
+  html=areaField("Text","Enter text here")+`<label>Mode</label><select id="mode"><option value="encode">Encode</option><option value="decode">Decode</option></select>`+btn("Convert");
+  break;
+ case "gradient":
+  html=field("First colour","#1479bb","color")+field("Second colour","#8b5cf6","color","input2")+btn("Generate CSS");
+  break;
+ case "apiresponse":
+  html=field("API URL","https://example.com/api")+btn("Fetch API");
+  break;
+ case "seo":
+ case "og":
+  html=field("Website URL","https://example.com")+btn("Analyze page");
+  break;
+ case "meta":
+  html=field("Website title","My Website")+field("Description","Website description","text","input2")+field("Keywords","technology, tools","text","input3")+btn();
+  break;
+ case "robots":
+  html=field("Sitemap URL","https://example.com/sitemap.xml")+btn("Generate robots.txt");
+  break;
+ case "sitemap":
+  html=field("Website URL","https://example.com")+btn("Generate sitemap");
+  break;
+ case "url":
+ case "urlstructure":
+  html=field("URL","https://example.com")+btn("Check URL");
+  break;
+ case "speed":
+  html=btn("Check page timing");
+  break;
+ case "qr":
+ case "logoqr":
+  html=field("Text or URL","Enter text or website URL")+btn("Generate QR");
+  break;
+ case "thumbnail":
+  html=field("Thumbnail title","Your title")+field("Subtitle","Your subtitle","text","input2")+field("Background colour","#1479bb","color","input3")+btn("Create thumbnail");
+  break;
+ case "caption":
+ case "bio":
+  html=field("Topic or niche","Technology")+btn();
+  break;
+ case "device":
+ case "resolution":
+ case "network":
+ case "battery":
+ case "security":
+  html=btn("Show information");
+  break;
+ case "storage":
+  html=field("Total storage (GB)","128","number")+field("Used storage (GB)","64","number","input2")+btn("Calculate");
+  break;
+ case "speedtest":
+  html=btn("Start speed test");
+  break;
+ case "troubleshoot":
+  html=`<label>Choose issue</label><select id="issue">
+  <option>Phone is slow</option><option>Phone restarting</option>
+  <option>Battery draining quickly</option><option>Wi-Fi not connecting</option>
+  <option>Apps crashing</option><option>Storage full</option>
+  </select>${btn("Get steps")}`;
+  break;
+ case "passwordcheck":
+  html=field("Password","Enter password","password")+btn("Check strength");
+  break;
+ case "passwordgen":
+  html=`<label>Password length</label><input id="length" type="number" min="8" max="64" value="16">${btn("Generate password")}`;
+  break;
+ case "sha":
+  html=areaField("Text","Enter text")+btn("Generate SHA-256");
+  break;
+ case "filehash":
+  html=`<label>Select file</label><input id="file" type="file">${btn("Generate file hash")}`;
+  break;
+ }
+ body.innerHTML=html;
+ document.getElementById("modal").style.display="block";
+}
+
+function closeTool(){
+ document.getElementById("modal").style.display="none";
+}
+
+/* FULL SCREEN AI CHAT SYSTEM */
+const AI_STORAGE_KEY="ultimate_tech_ai_chats_v2";
+let aiMode="chat";
+let aiSessions={chat:[],text:[],prompt:[]};
+let activeAIChatId=null;
+let aiBusy=false;
+
+const AI_MODES={
+ chat:{
+  title:"AI Chat",
+  subtitle:"Ultimate AI Assistant",
+  theme:"black",
+  welcome:"Hello! I am Ultimate AI. Ask me anything."
+ },
+ text:{
+  title:"AI Text Generator",
+  subtitle:"AI Writing Assistant",
+  theme:"blue",
+  welcome:"Hello! Tell me what you want me to write. I can help with captions, articles, scripts, descriptions and more."
+ },
+ prompt:{
+  title:"AI Prompt Generator",
+  subtitle:"AI Prompt Creator",
+  theme:"black",
+  welcome:"Hello! Tell me what you want to create. I will turn your idea into a detailed AI prompt."
+ }
+};
+
+function loadAIStorage(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(AI_STORAGE_KEY)||"{}");
+  ["chat","text","prompt"].forEach(k=>{
+   if(Array.isArray(saved[k]))aiSessions[k]=saved[k];
+  });
+ }catch(e){}
+}
+
+function saveAIStorage(){
+ try{
+  localStorage.setItem(AI_STORAGE_KEY,JSON.stringify(aiSessions));
+ }catch(e){
+  setAIStatus("Could not save history. Device storage may be full.");
+ }
+}
+
+function makeAIId(){
+ return Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+}
+
+function currentAIList(){
+ return aiSessions[aiMode];
+}
+
+function getActiveAIChat(){
+ return currentAIList().find(s=>s.id===activeAIChatId);
+}
+
+function createAIChat(){
+ const session={id:makeAIId(),title:"New Chat",messages:[]};
+ currentAIList().unshift(session);
+ activeAIChatId=session.id;
+ saveAIStorage();
+ return session;
+}
+
+function openAIPage(mode){
+ aiMode=mode==="gemini"?"text":mode==="prompt"?"prompt":"chat";
+ const config=AI_MODES[aiMode];
+ const page=document.getElementById("aiPage");
+
+ page.classList.toggle("blue",config.theme==="blue");
+ document.getElementById("aiPageTitle").textContent=config.title;
+ document.getElementById("aiPageSubtitle").textContent=config.subtitle;
+
+ document.getElementById("aiSidebar").classList.remove("open");
+ document.getElementById("aiSidebarShade").style.display="none";
+
+ loadAIStorage();
+
+ if(!currentAIList().length){
+  createAIChat();
+ }else{
+  activeAIChatId=currentAIList()[0].id;
+ }
+
+ page.style.display="flex";
+ document.body.style.overflow="hidden";
+
+ renderAIHistory();
+ renderAIMessages();
+
+ const input=document.getElementById("aiInput");
+ input.placeholder=aiMode==="text"?"What should I write for you?":
+ aiMode==="prompt"?"Describe what you want a prompt for...":
+ "Message Ultimate AI...";
+ input.value="";
+ setAIStatus("Ready");
+
+ setTimeout(()=>input.focus(),100);
+}
+
+function closeAIPage(){
+ document.getElementById("aiPage").style.display="none";
+ document.getElementById("aiSidebar").classList.remove("open");
+ document.getElementById("aiSidebarShade").style.display="none";
+ document.body.style.overflow="";
+ aiBusy=false;
+}
+
+function toggleAISidebar(force){
+ const sidebar=document.getElementById("aiSidebar");
+ const shade=document.getElementById("aiSidebarShade");
+ const open=force===undefined?!sidebar.classList.contains("open"):force;
+ sidebar.classList.toggle("open",open);
+ shade.style.display=open?"block":"none";
+ if(open)renderAIHistory();
+}
+
+function newAIChat(){
+ if(aiBusy)return;
+ createAIChat();
+ renderAIHistory();
+ renderAIMessages();
+ toggleAISidebar(false);
+ document.getElementById("aiInput").value="";
+ document.getElementById("aiInput").focus();
+ setAIStatus("New chat started");
+}
+
+function renderAIHistory(){
+ const box=document.getElementById("aiHistoryList");
+ if(!box)return;
+ box.innerHTML="";
+
+ const sessions=currentAIList();
+ if(!sessions.length){
+  box.innerHTML='<div class="ai-empty-history">No chats yet</div>';
+  return;
+ }
+
+ sessions.forEach(session=>{
+  const row=document.createElement("div");
+  row.className="ai-history-item"+(session.id===activeAIChatId?" active":"");
+
+  const name=document.createElement("span");
+  name.textContent=session.title||"New Chat";
+  name.onclick=()=>{
+   if(aiBusy)return;
+   activeAIChatId=session.id;
+   renderAIHistory();
+   renderAIMessages();
+   toggleAISidebar(false);
+  };
+
+  const del=document.createElement("button");
+  del.className="ai-history-delete";
+  del.textContent="×";
+  del.title="Delete chat";
+  del.onclick=e=>{
+   e.stopPropagation();
+   if(aiBusy)return;
+   if(!confirm("Delete this chat?"))return;
+   aiSessions[aiMode]=aiSessions[aiMode].filter(s=>s.id!==session.id);
+   if(activeAIChatId===session.id){
+    if(currentAIList().length)activeAIChatId=currentAIList()[0].id;
+    else createAIChat();
+   }
+   saveAIStorage();
+   renderAIHistory();
+   renderAIMessages();
+  };
+
+  row.appendChild(name);
+  row.appendChild(del);
+  box.appendChild(row);
+ });
+}
+
+function renderAIMessages(){
+ const box=document.getElementById("aiMessages");
+ box.innerHTML="";
+ const session=getActiveAIChat();
+ if(!session)return;
+
+ if(!session.messages.length){
+  const welcome=document.createElement("div");
+  welcome.className="ai-welcome";
+  const heading=document.createElement("h2");
+  heading.textContent=aiMode==="chat"?"How can I help you?":
+   aiMode==="text"?"What would you like to write?":"What prompt do you need?";
+  const para=document.createElement("p");
+  para.textContent=AI_MODES[aiMode].welcome;
+  welcome.appendChild(heading);
+  welcome.appendChild(para);
+  box.appendChild(welcome);
+ }else{
+  session.messages.forEach(message=>{
+   const bubble=document.createElement("div");
+   bubble.className="ai-message "+(message.role==="user"?"user":"assistant");
+
+   const who=document.createElement("div");
+   who.className="who";
+   who.textContent=message.role==="user"?"You":"Ultimate AI";
+
+   const content=document.createElement("div");
+   content.textContent=message.text;
+
+   bubble.appendChild(who);
+   bubble.appendChild(content);
+   box.appendChild(bubble);
+  });
+ }
+ box.scrollTop=box.scrollHeight;
+}
+
+function setAIStatus(message){
+ const el=document.getElementById("aiStatus");
+ if(el)el.textContent=message;
+}
+
+function setAISendDisabled(disabled){
+ document.getElementById("aiSend").disabled=disabled;
+}
+
+function isDeveloperQuestion(text){
+ return /(who (made|created|developed) you|who is your developer|your developer|who built you|tumhara developer|tumhe kisne banaya|kisne banaya|tumko kisne banaya|aapko kisne banaya|tumhara creator|tumhare creator|developer kaun hai)/i.test(text);
+}
+
+function isDateQuestion(text){
+ return /(what('s| is) the date|what date|today('s| is).*date|current date|current time|what time is it|what year|which year|what month|aaj.*(date|tarikh|tareekh|din|time|samay|mahina|saal|year)|abhi.*(time|samay|date)|kaun sa saal|kaunsa saal|kitna time|kya time|kya tareekh|kya tarikh|kya date|kya year|kya mahina)/i.test(text);
+}
+
+function getIndiaDateTime(){
+ return new Intl.DateTimeFormat("en-IN",{
+  timeZone:TIME_ZONE,
+  weekday:"long",day:"2-digit",month:"long",year:"numeric",
+  hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true
+ }).format(new Date());
+}
+
+function directDateAnswer(){
+ return "India (IST) ke hisaab se abhi date aur time:\n"+
+ getIndiaDateTime()+"\nTime zone: Asia/Kolkata";
+}
+
+function getModeInstruction(){
+ const base=
+ "You are Ultimate AI inside Ultimate Tech App. "+
+ "Your developer is "+DEVELOPER_NAME+". "+
+ "If asked who created, built or developed you, answer exactly: The great developer Yash Sharma. "+
+ "Reply naturally in the language used by the user. "+
+ "Use conversation history to understand follow-up messages. "+
+ "Do not claim to have live internet access unless a search tool is actually provided. "+
+ "Current India date and time: "+getIndiaDateTime()+". Time zone Asia/Kolkata.";
+
+ if(aiMode==="text"){
+  return base+
+  " You are currently in AI TEXT GENERATOR mode. "+
+  "Help the user create polished text such as social captions, scripts, articles, bios, descriptions, messages and ideas. "+
+  "When the user gives a topic, generate the requested content directly. Ask a short clarification only if essential.";
+ }
+ if(aiMode==="prompt"){
+  return base+
+  " You are currently in AI PROMPT GENERATOR mode. "+
+  "Your main job is to convert the user's idea into a detailed, clear, effective prompt for an AI tool. "+
+  "Include role, task, context, style, constraints and output format when useful. "+
+  "Return the ready-to-copy prompt, not a general explanation, unless the user asks for one.";
+ }
+ return base+
+ " You are a helpful conversational AI assistant. "+
+ "Answer questions, explain concepts, help with coding and continue the conversation naturally.";
+}
+
+async function sendAIMessage(){
+ if(aiBusy)return;
+
+ const input=document.getElementById("aiInput");
+ const prompt=input.value.trim();
+ if(!prompt)return;
+
+ let session=getActiveAIChat();
+ if(!session)session=createAIChat();
+
+ session.messages.push({role:"user",text:prompt});
+
+ if(session.messages.length===1){
+  session.title=prompt.slice(0,36)+(prompt.length>36?"...":"");
+ }
+
+ input.value="";
+ input.style.height="40px";
+ saveAIStorage();
+ renderAIHistory();
+ renderAIMessages();
+
+ aiBusy=true;
+ setAISendDisabled(true);
+ setAIStatus("Ultimate AI is thinking...");
+
+ try{
+  let answer="";
+
+  if(isDeveloperQuestion(prompt)){
+   answer=DEVELOPER_NAME+".";
+  }else if(isDateQuestion(prompt)){
+   answer=directDateAnswer();
+  }else{
+   answer=await askGemini(session);
+  }
+
+  session.messages.push({role:"model",text:answer});
+  saveAIStorage();
+  renderAIMessages();
+  renderAIHistory();
+  setAIStatus("Reply received");
+ }catch(error){
+  setAIStatus("Error: "+error.message);
+  session.messages.push({
+   role:"model",
+   text:"Sorry, response nahi aa paya.\n\nError: "+error.message+
+   "\n\nGemini API key aur model availability check karo."
+  });
+  saveAIStorage();
+  renderAIMessages();
+ }finally{
+  aiBusy=false;
+  setAISendDisabled(false);
+  input.focus();
+ }
+}
+
+async function askGemini(session){
+ const key=API_KEYS.GEMINI;
+ if(!key||key.includes("PASTE_")){
+  throw new Error("Pehle API_KEYS section mein Gemini API key paste karo.");
+ }
+
+ const contents=session.messages
+  .filter(m=>m.role==="user"||m.role==="model")
+  .map(m=>({
+   role:m.role,
+   parts:[{text:m.text}]
+  }));
+
+ const response=await fetch(
+  "https://generativelanguage.googleapis.com/v1beta/models/"+
+  GEMINI_MODEL+":generateContent?key="+encodeURIComponent(key),
+  {
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({
+    systemInstruction:{parts:[{text:getModeInstruction()}]},
+    contents:contents,
+    generationConfig:{temperature:0.7,maxOutputTokens:2048}
+   })
+  }
+ );
+
+ const data=await response.json();
+
+ if(!response.ok){
+  throw new Error(data.error?.message||"Gemini API request failed");
+ }
+
+ const answer=data.candidates?.[0]?.content?.parts
+  ?.map(p=>p.text||"").join("\n").trim();
+
+ if(!answer)throw new Error("No response received from Gemini.");
+ return answer;
+}
+
+/* Enter sends message, Shift+Enter creates new line */
+document.getElementById("aiInput").addEventListener("keydown",e=>{
+ if(e.key==="Enter"&&!e.shiftKey){
+  e.preventDefault();
+  sendAIMessage();
+ }
+});
+
+/* Auto-grow message box */
+document.getElementById("aiInput").addEventListener("input",function(){
+ this.style.height="40px";
+ this.style.height=Math.min(this.scrollHeight,130)+"px";
+});
+
+/* OTHER TOOLS */
+function downloadText(name,text,type="text/plain"){
+ const blob=new Blob([text],{type});
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);
+ a.download=name;
+ a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+
+function runTool(){
+ const type=currentTool[2];
+ const a=val(),b=val("input2"),c=val("input3");
+ try{
+ switch(type){
+ case "background":
+ case "enhance":
+ case "palette":
+ case "compress":
+  processImage(type);
+  break;
+ case "ocr":
+  readOCR();
+  break;
+ case "speech":
+  startSpeech();
+  break;
+ case "html":
+ case "css":
+ case "javascript":
+  runCode(type,a);
+  break;
+ case "json":
+  out(JSON.stringify(JSON.parse(a),null,2));
+  break;
+ case "beautify":
+  out(a.replace(/></g,">\n<").replace(/;/g,";\n").replace(/{/g,"{\n").replace(/}/g,"\n}"));
+  break;
+ case "regex":
+  {const r=new RegExp(a,"g");out((b.match(r)||[]).join("\n")||"No matches found.");}
+  break;
+ case "base64":
+  out(document.getElementById("mode").value==="encode"?btoa(unescape(encodeURIComponent(a))):decodeURIComponent(escape(atob(a))));
+  break;
+ case "gradient":
+  out(`background: linear-gradient(120deg, ${a}, ${b});`);
+  break;
+ case "apiresponse":
+  fetchAPI(a);
+  break;
+ case "seo":
+ case "og":
+  analyzeURL(a);
+  break;
+ case "meta":
+  out(`<title>${a}</title>\n<meta name="description" content="${b}">\n<meta name="keywords" content="${c}">`);
+  break;
+ case "robots":
+  out("User-agent: *\nAllow: /\nSitemap: "+a);
+  break;
+ case "sitemap":
+  out(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<url><loc>${escapeXML(a)}</loc></url>\n</urlset>`);
+  break;
+ case "url":
+ case "urlstructure":
+  {const u=new URL(a);out("Protocol: "+u.protocol+"\nHost: "+u.host+"\nPath: "+u.pathname+"\nQuery: "+u.search+"\nSecure HTTPS: "+(u.protocol==="https:"));}
+  break;
+ case "speed":
+  out("Page timing: "+(performance.now()/1000).toFixed(2)+" seconds since this page started loading.\nThis is not a full Google PageSpeed test.");
+  break;
+ case "qr":
+ case "logoqr":
+  makeQR(a);
+  break;
+ case "thumbnail":
+  makeThumbnail(a,b,c);
+  break;
+ case "caption":
+  out("🔥 "+a+" ke liye caption:\n\n"+a+" se judi latest tips aur useful information! 🚀\nSave karo, share karo aur follow karna mat bhoolna.\n\n#"+a.replace(/\s/g,"")+" #Tips #India #Creator");
+  break;
+ case "bio":
+  out("🚀 "+a+" Creator\n💡 Sharing tips, ideas & knowledge\n📱 Tech | Creativity | Learning\n👇 Follow for more");
+  break;
+ case "device":
+  out("Device: "+navigator.userAgent+"\nPlatform: "+navigator.platform+"\nLanguage: "+navigator.language);
+  break;
+ case "resolution":
+  out("Screen: "+screen.width+" × "+screen.height+"\nAvailable: "+screen.availWidth+" × "+screen.availHeight+"\nPixel ratio: "+devicePixelRatio);
+  break;
+ case "network":
+  {const n=navigator.connection;out("Online: "+navigator.onLine+"\nConnection: "+(n?.effectiveType||"Not available")+"\nDownlink: "+(n?.downlink||"Not available")+" Mbps");}
+  break;
+ case "battery":
+  out("Battery tips:\n1. Avoid extreme heat.\n2. Use a trusted charger.\n3. Keep software updated.\n4. Check battery usage in Settings.\n5. Avoid unnecessary background apps.");
+  break;
+ case "storage":
+  {const total=Number(a),used=Number(b);out("Used: "+used+" GB\nFree: "+(total-used)+" GB\nUsage: "+(total>0?(used/total*100).toFixed(1):0)+"%");}
+  break;
+ case "speedtest":
+  runSpeedTest();
+  break;
+ case "troubleshoot":
+  troubleshoot(val("issue"));
+  break;
+ case "passwordcheck":
+  checkPassword(a);
+  break;
+ case "passwordgen":
+  generatePassword();
+  break;
+ case "sha":
+  hashText(a);
+  break;
+ case "filehash":
+  hashFile();
+  break;
+ case "security":
+  out("Digital safety checklist:\n1. Use unique passwords.\n2. Turn on two-factor authentication.\n3. Keep your phone updated.\n4. Avoid unknown links and attachments.\n5. Never share OTPs or passwords.\n6. Review app permissions.");
+  break;
+ }
+ }catch(e){out("Error: "+e.message)}
+}
+
+function escapeXML(s){
+ return s.replace(/[<>&'"]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;","'":"&apos;",'"':"&quot;"}[c]));
+}
+
+function runCode(type,code){
+ if(type==="html"){
+  const w=window.open("","_blank");
+  if(!w){out("Allow pop-ups to preview HTML.");return}
+  w.document.open();w.document.write(code);w.document.close();
+  out("HTML preview opened.");
+ }else if(type==="css"){
+  const w=window.open("","_blank");
+  if(!w){out("Allow pop-ups to preview CSS.");return}
+  w.document.write("<style>"+code+"</style><h1>CSS Preview</h1><p>Your CSS is loaded.</p>");
+  out("CSS preview opened.");
+ }else{
+  try{out(String(new Function(code)()))}
+  catch(e){out("JavaScript Error: "+e.message)}
+ }
+}
+
+async function fetchAPI(url){
+ try{
+  out("Fetching...");
+  const r=await fetch(url);
+  const t=await r.text();
+  try{out(JSON.stringify(JSON.parse(t),null,2))}
+  catch{out(t)}
+ }catch(e){out("Fetch failed: "+e.message)}
+}
+
+function analyzeURL(url){
+ try{
+  const u=new URL(url);
+  out("URL: "+u.href+"\nHTTPS: "+(u.protocol==="https:")+"\nHost: "+u.hostname+"\nPath: "+u.pathname+"\n\nFor full SEO analysis, inspect your page title, description, headings, image alt text and mobile layout.");
+ }catch{out("Enter a valid URL.")}
+}
+
+function makeQR(text){
+ if(!text){out("Enter text or URL first.");return}
+ const area=document.getElementById("toolOutput");
+ area.innerHTML='<div id="qrcode"></div><p class="note">QR code generated. Long-press or screenshot to save.</p>';
+ const s=document.createElement("script");
+ s.src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";
+ s.onload=()=>new QRCode(document.getElementById("qrcode"),{text,width:220,height:220,colorDark:"#000000",colorLight:"#ffffff"});
+ document.head.appendChild(s);
+}
+
+function makeThumbnail(title,subtitle,color){
+ const canvas=document.createElement("canvas");
+ canvas.width=1280;canvas.height=720;
+ const ctx=canvas.getContext("2d");
+ ctx.fillStyle=color||"#1479bb";
+ ctx.fillRect(0,0,1280,720);
+ ctx.fillStyle="rgba(0,0,0,.25)";
+ ctx.fillRect(0,0,1280,720);
+ ctx.fillStyle="white";
+ ctx.font="bold 76px Arial";
+ ctx.textAlign="center";
+ ctx.fillText(title.slice(0,25),640,330);
+ ctx.font="42px Arial";
+ ctx.fillText(subtitle.slice(0,40),640,410);
+ const a=document.createElement("a");
+ a.download="thumbnail.png";
+ a.href=canvas.toDataURL();
+ a.click();
+ out("Thumbnail created and download started.");
+}
+
+async function processImage(type){
+ const file=document.getElementById("file")?.files[0];
+ if(!file){out("Select an image first.");return}
+ const img=new Image();
+ img.src=URL.createObjectURL(file);
+ img.onload=()=>{
+  const canvas=document.createElement("canvas");
+  const ctx=canvas.getContext("2d");
+  canvas.width=img.width;canvas.height=img.height;
+  ctx.drawImage(img,0,0);
+  if(type==="palette"){
+   const d=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+   let colours=[];
+   for(let i=0;i<d.length;i+=Math.max(4,Math.floor(d.length/1000))*4){
+    colours.push("#"+[d[i],d[i+1],d[i+2]].map(x=>x.toString(16).padStart(2,"0")).join(""));
+   }
+   out([...new Set(colours)].slice(0,12).join("\n"));
+   return;
+  }
+  if(type==="background"){
+   const target=val("colour").toLowerCase();
+   let rgb=target.startsWith("#")?target.slice(1).match(/.{2}/g)?.map(x=>parseInt(x,16)):[255,255,255];
+   if(!rgb){out("Enter a valid colour such as #ffffff.");return}
+   const im=ctx.getImageData(0,0,canvas.width,canvas.height);
+   for(let i=0;i<im.data.length;i+=4){
+    if(Math.abs(im.data[i]-rgb[0])<35&&Math.abs(im.data[i+1]-rgb[1])<35&&Math.abs(im.data[i+2]-rgb[2])<35)im.data[i+3]=0;
+   }
+   ctx.putImageData(im,0,0);
+  }
+  if(type==="enhance"){
+   const temp=document.createElement("canvas");
+   temp.width=img.width;temp.height=img.height;
+   const tctx=temp.getContext("2d");
+   tctx.filter=`brightness(${val("bright")||110}%) contrast(${val("contrast")||110}%)`;
+   tctx.drawImage(img,0,0);
+   ctx.clearRect(0,0,canvas.width,canvas.height);
+   ctx.drawImage(temp,0,0);
+  }
+  if(type==="compress"){
+   canvas.toBlob(blob=>downloadBlob(blob,"compressed-image.jpg"),"image/jpeg",.65);
+   out("Compressed image download started.");
+   return;
+  }
+  downloadBlob(canvas.toDataURL("image/png"),type+"-image.png");
+  out(type==="background"?"Background colour removal complete. This is colour-key removal, not automatic AI removal.":"Image processed.");
+  URL.revokeObjectURL(img.src);
+ };
+}
+
+function downloadBlob(data,name){
+ const a=document.createElement("a");
+ a.href=typeof data==="string"?data:URL.createObjectURL(data);
+ a.download=name;
+ a.click();
+ if(typeof data!=="string")setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+
+async function readOCR(){
+ const f=document.getElementById("file").files[0];
+ if(!f){out("Select an image.");return}
+ out("Loading OCR engine...");
+ try{
+  if(!window.Tesseract){
+   await new Promise((res,rej)=>{
+    const s=document.createElement("script");
+    s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+    s.onload=res;s.onerror=rej;
+    document.head.appendChild(s);
+   });
+  }
+  const r=await Tesseract.recognize(f,"eng");
+  out(r.data.text);
+ }catch(e){out("OCR error: "+e.message)}
+}
+
+function startSpeech(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){out("Speech recognition is not supported in this browser.");return}
+ const rec=new SR();
+ rec.lang="en-IN";
+ rec.onresult=e=>out(e.results[0][0].transcript);
+ rec.onerror=e=>out("Speech error: "+e.error);
+ rec.start();
+ out("Listening...");
+}
+
+async function runSpeedTest(){
+ out("Testing download speed...");
+ try{
+  const start=performance.now();
+  const r=await fetch("https://speed.cloudflare.com/__down?bytes=1000000",{cache:"no-store"});
+  await r.arrayBuffer();
+  const sec=(performance.now()-start)/1000;
+  out("Approximate download speed: "+(8/sec).toFixed(2)+" Mbps\nThis is a basic estimate; results vary with network conditions.");
+ }catch(e){out("Speed test failed: "+e.message)}
+}
+
+function troubleshoot(issue){
+ const tips={
+ "Phone is slow":"Restart the phone. Check available storage. Update apps and system software. Review apps running in the background.",
+ "Phone restarting":"Check for system updates. Check whether the phone overheats. Test in Safe Mode to identify whether a downloaded app is causing the issue. If it continues, contact an authorised service centre.",
+ "Battery draining quickly":"Check battery usage by app. Reduce unnecessary background activity. Update apps. Avoid high temperatures.",
+ "Wi-Fi not connecting":"Restart Wi-Fi and router. Forget and reconnect to the network. Check whether other devices can connect.",
+ "Apps crashing":"Update the app. Restart the phone. Check storage. Clear the app cache from Settings.",
+ "Storage full":"Review large videos and downloads. Remove files you no longer need. Check app storage usage."
+ };
+ out(tips[issue]||"Restart the phone and check for software updates.");
+}
+
+function checkPassword(p){
+ let score=0;
+ if(p.length>=8)score++;
+ if(p.length>=12)score++;
+ if(/[A-Z]/.test(p))score++;
+ if(/[a-z]/.test(p))score++;
+ if(/[0-9]/.test(p))score++;
+ if(/[^A-Za-z0-9]/.test(p))score++;
+ out("Strength: "+(score<=2?"Weak":score<=4?"Medium":"Strong")+"\nLength: "+p.length+"\nUse a unique password and never share it.");
+}
+
+function generatePassword(){
+ const n=Math.min(64,Math.max(8,Number(val("length"))||16));
+ const chars="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*";
+ const arr=new Uint32Array(n);
+ crypto.getRandomValues(arr);
+ out(Array.from(arr,x=>chars[x%chars.length]).join(""));
+}
+
+async function hashText(textValue){
+ const data=new TextEncoder().encode(textValue);
+ const hash=await crypto.subtle.digest("SHA-256",data);
+ out([...new Uint8Array(hash)].map(b=>b.toString(16).padStart(2,"0")).join(""));
+}
+
+async function hashFile(){
+ const f=document.getElementById("file").files[0];
+ if(!f){out("Select a file.");return}
+ const hash=await crypto.subtle.digest("SHA-256",await f.arrayBuffer());
+ out([...new Uint8Array(hash)].map(b=>b.toString(16).padStart(2,"0")).join(""));
+}
+
+/* START FIREBASE */
+initializeFirebaseAuth();
+
+</script>
+</body>
+</html>
